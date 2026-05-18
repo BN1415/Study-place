@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia'
-import db from '../db'
-import { initUserState } from '../db'
+import { supabase } from '../lib/supabase'
 
 export const useUserStore = defineStore('user', {
   state: () => ({
@@ -13,13 +12,35 @@ export const useUserStore = defineStore('user', {
 
   actions: {
     async init() {
-      await initUserState()
-      const state = await db.userState.get(1)
-      if (state) {
-        this.points = state.totalPoints
-        this.level = state.level
-        this.streakDays = state.streakDays
-        this.lastStudyDate = state.lastStudyDate
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+
+      let { data } = await supabase
+        .from('user_state')
+        .select('*')
+        .eq('user_id', user.id)
+        .single()
+
+      if (!data) {
+        const { data: created } = await supabase
+          .from('user_state')
+          .insert({
+            user_id: user.id,
+            total_points: 0,
+            level: 1,
+            streak_days: 0,
+            last_study_date: null
+          })
+          .select()
+          .single()
+        data = created
+      }
+
+      if (data) {
+        this.points = data.total_points
+        this.level = data.level
+        this.streakDays = data.streak_days
+        this.lastStudyDate = data.last_study_date
       }
       this.initialized = true
     },
@@ -27,14 +48,20 @@ export const useUserStore = defineStore('user', {
     async addPoints(points) {
       this.points += points
       await this.updateLevel()
-      await db.userState.update(1, {
-        totalPoints: this.points,
-        level: this.level
-      })
+
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+
+      await supabase
+        .from('user_state')
+        .update({
+          total_points: this.points,
+          level: this.level
+        })
+        .eq('user_id', user.id)
     },
 
     async updateLevel() {
-      // 每100积分升一级
       const newLevel = Math.floor(this.points / 100) + 1
       if (newLevel > this.level) {
         this.level = newLevel
@@ -45,26 +72,28 @@ export const useUserStore = defineStore('user', {
       const today = new Date().toDateString()
       const lastDate = this.lastStudyDate ? new Date(this.lastStudyDate).toDateString() : null
 
-      if (lastDate === today) {
-        // 今天已经学习了，不更新
-        return
-      }
+      if (lastDate === today) return
 
       const yesterday = new Date(Date.now() - 86400000).toDateString()
 
       if (lastDate === yesterday) {
-        // 连续学习
         this.streakDays++
       } else if (lastDate !== today) {
-        // 断开了，重新开始
         this.streakDays = 1
       }
 
       this.lastStudyDate = studyDate
-      await db.userState.update(1, {
-        streakDays: this.streakDays,
-        lastStudyDate: this.lastStudyDate
-      })
+
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+
+      await supabase
+        .from('user_state')
+        .update({
+          streak_days: this.streakDays,
+          last_study_date: this.lastStudyDate
+        })
+        .eq('user_id', user.id)
     }
   }
 })

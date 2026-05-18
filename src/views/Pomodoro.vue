@@ -305,7 +305,7 @@ const totalTodayDuration = computed(() => {
           class="flex items-center justify-between text-sm bg-gray-50 rounded p-2"
         >
           <div>
-            <span class="text-gray-400">{{ new Date(p.completedAt).toLocaleDateString('zh-CN') }}</span>
+            <span class="text-gray-400">{{ new Date(p.completed_at).toLocaleDateString('zh-CN') }}</span>
             <span class="text-gray-700 ml-2">{{ p.task || '未命名任务' }}</span>
           </div>
           <span class="text-gray-500">{{ p.duration }}分钟</span>

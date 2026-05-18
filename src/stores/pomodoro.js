@@ -1,20 +1,20 @@
 import { defineStore } from 'pinia'
-import db from '../db'
+import { supabase } from '../lib/supabase'
 import { useUserStore } from './user'
 
 export const usePomodoroStore = defineStore('pomodoro', {
   state: () => ({
-    workDuration: 25, // 默认工作时长（分钟）
-    breakDuration: 5, // 默认休息时长（分钟）
+    workDuration: 25,
+    breakDuration: 5,
     isRunning: false,
     isBreak: false,
-    timeLeft: 25 * 60, // 秒
+    timeLeft: 25 * 60,
     currentTask: '',
     currentCategoryId: null,
     pomodoros: [],
     todayCount: 0,
-    timerMode: 'countdown', // 'countdown' 或 'forward'
-    forwardTime: 0 // 正计时累积秒数
+    timerMode: 'countdown',
+    forwardTime: 0
   }),
 
   getters: {
@@ -38,6 +38,10 @@ export const usePomodoroStore = defineStore('pomodoro', {
   },
 
   actions: {
+    async _userId() {
+      return (await supabase.auth.getUser()).data.user?.id
+    },
+
     setWorkDuration(minutes) {
       this.workDuration = minutes
       if (!this.isRunning && !this.isBreak) {
@@ -78,40 +82,45 @@ export const usePomodoroStore = defineStore('pomodoro', {
       this.isRunning = false
 
       if (this.isBreak) {
-        // 休息结束，开始工作
         this.isBreak = false
         this.timeLeft = this.workDuration * 60
       } else {
-        // 工作结束，记录并开始休息
+        const userId = await this._userId()
+        if (!userId) return
+
         const userStore = useUserStore()
 
-        // 记录番茄钟
-        await db.pomodoros.add({
-          categoryId: this.currentCategoryId,
+        await supabase.from('pomodoros').insert({
+          category_id: this.currentCategoryId,
           task: this.currentTask,
           duration: this.workDuration,
-          completedAt: new Date()
+          completed_at: new Date().toISOString(),
+          user_id: userId
         })
 
-        // 添加积分
         await userStore.addPoints(this.workDuration)
-
-        // 更新今日计数
         this.todayCount++
 
-        // 开始休息
         this.isBreak = true
         this.timeLeft = this.breakDuration * 60
       }
     },
 
     async loadPomodoros() {
-      this.pomodoros = await db.pomodoros.orderBy('completedAt').reverse().toArray()
+      const userId = await this._userId()
+      if (!userId) return
 
-      // 计算今日番茄钟数量
+      const { data } = await supabase
+        .from('pomodoros')
+        .select('*')
+        .eq('user_id', userId)
+        .order('completed_at', { ascending: false })
+
+      this.pomodoros = data || []
+
       const today = new Date().toDateString()
       this.todayCount = this.pomodoros.filter(
-        p => new Date(p.completedAt).toDateString() === today
+        p => new Date(p.completed_at).toDateString() === today
       ).length
     },
 
@@ -123,7 +132,7 @@ export const usePomodoroStore = defineStore('pomodoro', {
     async getTodayPomodoros() {
       const today = new Date()
       today.setHours(0, 0, 0, 0)
-      return this.pomodoros.filter(p => new Date(p.completedAt) >= today)
+      return this.pomodoros.filter(p => new Date(p.completed_at) >= today)
     },
 
     setTimerMode(mode) {
@@ -142,15 +151,19 @@ export const usePomodoroStore = defineStore('pomodoro', {
     },
 
     async saveForwardSession() {
+      const userId = await this._userId()
+      if (!userId) return
+
       const userStore = useUserStore()
       const minutes = Math.floor(this.forwardTime / 60)
       if (minutes > 0) {
         await userStore.addPoints(minutes)
-        await db.pomodoros.add({
-          categoryId: this.currentCategoryId,
+        await supabase.from('pomodoros').insert({
+          category_id: this.currentCategoryId,
           task: this.currentTask,
           duration: minutes,
-          completedAt: new Date()
+          completed_at: new Date().toISOString(),
+          user_id: userId
         })
         this.todayCount++
       }

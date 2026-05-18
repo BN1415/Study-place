@@ -2,9 +2,11 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/user'
+import { useAuthStore } from '../../stores/auth'
 
 const router = useRouter()
 const userStore = useUserStore()
+const authStore = useAuthStore()
 
 const currentRoute = computed(() => router.currentRoute.value.name)
 
@@ -21,6 +23,11 @@ const navItems = [
 
 function navigate(name) {
   router.push({ name })
+}
+
+async function handleLogout() {
+  await authStore.signOut()
+  router.replace({ name: 'Login' })
 }
 </script>
 
@@ -42,17 +49,24 @@ function navigate(name) {
           <div class="text-sm text-gray-600">
             <span class="font-semibold text-orange-500">{{ userStore.points }}</span> 积分
           </div>
+          <button
+            @click="handleLogout"
+            class="text-sm text-gray-400 hover:text-red-500 transition-colors"
+            title="退出登录"
+          >
+            退出
+          </button>
         </div>
       </div>
 
       <!-- 导航链接 -->
-      <div class="flex gap-1 pb-2">
+      <div class="flex gap-1 pb-2 overflow-x-auto">
         <button
           v-for="item in navItems"
           :key="item.name"
           @click="navigate(item.name)"
           :class="[
-            'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+            'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap',
             currentRoute === item.name
               ? 'bg-primary-500 text-white'
               : 'bg-gray-100 text-gray-600 hover:bg-gray-200'

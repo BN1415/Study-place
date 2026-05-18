@@ -142,7 +142,7 @@ async function unlockAchievement(typeId) {
         >
           <span class="text-lg">{{ achievementTypes.find(t => t.id === achievement.type)?.icon }}</span>
           <span class="text-gray-700">{{ achievementTypes.find(t => t.id === achievement.type)?.name }}</span>
-          <span class="text-gray-400">{{ new Date(achievement.unlockedAt).toLocaleDateString('zh-CN') }}</span>
+          <span class="text-gray-400">{{ new Date(achievement.unlocked_at).toLocaleDateString('zh-CN') }}</span>
         </div>
       </div>
     </div>

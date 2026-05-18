@@ -100,7 +100,7 @@ onMounted(async () => {
           </div>
           <div class="flex items-center gap-2">
             <span class="text-xs text-gray-400">
-              {{ new Date(countdown.targetDate).toLocaleDateString('zh-CN') }}
+              {{ new Date(countdown.target_date).toLocaleDateString('zh-CN') }}
             </span>
             <button
               @click="countdownStore.deleteCountdown(countdown.id)"

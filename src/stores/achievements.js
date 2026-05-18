@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
-import db from '../db'
+import { supabase } from '../lib/supabase'
 
-// 定义成就类型
 export const achievementTypes = [
   { id: 'first_record', name: '初次记录', description: '完成第一次学习记录', icon: '📝', pointsRequired: 1 },
   { id: 'streak_3', name: '连续3天', description: '连续学习3天', icon: '🔥', condition: 'streakDays >= 3' },
@@ -37,19 +36,25 @@ export const useAchievementStore = defineStore('achievements', {
 
   actions: {
     async loadAchievements() {
-      this.unlockedAchievements = await db.achievements.toArray()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+
+      const { data } = await supabase
+        .from('achievements')
+        .select('*')
+        .eq('user_id', user.id)
+      this.unlockedAchievements = data || []
     },
 
     async checkAndUnlock(userState, pomodoroCount, checkInCount) {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return []
+
       const newAchievements = []
 
       for (const type of achievementTypes) {
-        // 检查是否已经解锁
-        if (this.unlockedAchievements.some(a => a.type === type.id)) {
-          continue
-        }
+        if (this.unlockedAchievements.some(a => a.type === type.id)) continue
 
-        // 检查条件
         let unlocked = false
 
         if (type.condition) {
@@ -66,15 +71,12 @@ export const useAchievementStore = defineStore('achievements', {
             unlocked = checkInCount >= parseInt(condition.match(/\d+/)[0])
           }
         } else if (type.pointsRequired) {
-          unlocked = true // 初次记录等简单成就
+          unlocked = true
         }
 
         if (unlocked) {
-          const achievement = {
-            type: type.id,
-            unlockedAt: new Date()
-          }
-          await db.achievements.add(achievement)
+          const achievement = { type: type.id, unlocked_at: new Date().toISOString(), user_id: user.id }
+          await supabase.from('achievements').insert(achievement)
           newAchievements.push(type)
           this.unlockedAchievements.push(achievement)
         }
@@ -84,14 +86,18 @@ export const useAchievementStore = defineStore('achievements', {
     },
 
     async unlockAchievement(typeId) {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+
       const type = achievementTypes.find(t => t.id === typeId)
       if (!type) return
 
       const achievement = {
         type: typeId,
-        unlockedAt: new Date()
+        unlocked_at: new Date().toISOString(),
+        user_id: user.id
       }
-      await db.achievements.add(achievement)
+      await supabase.from('achievements').insert(achievement)
       this.unlockedAchievements.push(achievement)
 
       return type

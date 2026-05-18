@@ -44,7 +44,7 @@ const displayText = computed(() => {
         <div>
           <h3 class="font-semibold text-gray-700">{{ countdown.title }}</h3>
           <p class="text-xs text-gray-400">
-            {{ new Date(countdown.targetDate).toLocaleDateString('zh-CN') }}
+            {{ new Date(countdown.target_date).toLocaleDateString('zh-CN') }}
           </p>
         </div>
       </div>

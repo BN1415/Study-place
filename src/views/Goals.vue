@@ -39,7 +39,7 @@ const recentDates = computed(() => {
 function isCheckedIn(goalId, date) {
   const dateStr = date.toDateString()
   return goalStore.checkIns.some(
-    c => c.goalId === goalId && new Date(c.date).toDateString() === dateStr && c.completed
+    c => c.goal_id === goalId && new Date(c.date).toDateString() === dateStr && c.completed
   )
 }
 
@@ -341,10 +341,10 @@ function checkInRate(goalId) {
                 {{ todo.title }}
               </span>
               <span
-                v-if="todo.categoryId"
+                v-if="todo.category_id"
                 class="text-xs px-1.5 py-0.5 rounded bg-gray-200 text-gray-500"
               >
-                {{ recordStore.categories.find(c => c.id === todo.categoryId)?.name }}
+                {{ recordStore.categories.find(c => c.id === todo.category_id)?.name }}
               </span>
             </div>
             <button

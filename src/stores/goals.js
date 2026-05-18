@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import db from '../db'
+import { supabase } from '../lib/supabase'
 import { useUserStore } from './user'
 
 export const useGoalStore = defineStore('goals', {
@@ -25,7 +25,7 @@ export const useGoalStore = defineStore('goals', {
 
     completedTodayGoals() {
       const todayGoalIds = this.dailyGoals.map(g => g.id)
-      return this.todayCheckIns.filter(c => c.completed && todayGoalIds.includes(c.goalId))
+      return this.todayCheckIns.filter(c => c.completed && todayGoalIds.includes(c.goal_id))
     },
 
     pendingTodos() {
@@ -41,59 +41,77 @@ export const useGoalStore = defineStore('goals', {
   },
 
   actions: {
+    async _userId() {
+      return (await supabase.auth.getUser()).data.user?.id
+    },
+
     async loadGoals() {
-      this.goals = await db.goals.toArray()
+      const userId = await this._userId()
+      if (!userId) return
+      const { data } = await supabase.from('goals').select('*').eq('user_id', userId)
+      this.goals = data || []
     },
 
     async addGoal(goal) {
-      const id = await db.goals.add({
-        title: goal.title,
-        type: goal.type,
-        target: goal.target || 1,
-        unit: goal.unit || '次',
-        createdAt: new Date()
-      })
+      const userId = await this._userId()
+      if (!userId) return
+      const { data } = await supabase
+        .from('goals')
+        .insert({
+          title: goal.title,
+          type: goal.type,
+          target: goal.target || 1,
+          unit: goal.unit || '次',
+          user_id: userId
+        })
+        .select()
+        .single()
       await this.loadGoals()
-      return id
+      return data?.id
     },
 
     async deleteGoal(id) {
-      await db.goals.delete(id)
-      await db.checkIns.where('goalId').equals(id).delete()
+      await supabase.from('check_ins').delete().eq('goal_id', id)
+      await supabase.from('goals').delete().eq('id', id)
       await this.loadGoals()
     },
 
     async loadCheckIns() {
-      this.checkIns = await db.checkIns.toArray()
+      const userId = await this._userId()
+      if (!userId) return
+      const { data } = await supabase.from('check_ins').select('*').eq('user_id', userId)
+      this.checkIns = data || []
     },
 
     async checkIn(goalId) {
+      const userId = await this._userId()
+      if (!userId) return
+
       const today = new Date()
       today.setHours(0, 0, 0, 0)
 
-      // 检查今天是否已经打卡
-      const existing = await db.checkIns
-        .where('goalId')
-        .equals(goalId)
-        .and(c => new Date(c.date).toDateString() === today.toDateString())
-        .first()
+      const { data: existing } = await supabase
+        .from('check_ins')
+        .select('*')
+        .eq('goal_id', goalId)
+        .eq('user_id', userId)
+        .gte('date', today.toISOString())
+        .lte('date', new Date(today.getTime() + 86400000).toISOString())
+        .maybeSingle()
 
       if (existing) {
-        // 更新状态
-        await db.checkIns.update(existing.id, { completed: true })
+        await supabase.from('check_ins').update({ completed: true }).eq('id', existing.id)
       } else {
-        // 新增打卡记录
-        await db.checkIns.add({
-          goalId,
-          date: today,
-          completed: true
+        await supabase.from('check_ins').insert({
+          goal_id: goalId,
+          date: today.toISOString(),
+          completed: true,
+          user_id: userId
         })
       }
 
-      // 添加积分
       const userStore = useUserStore()
       await userStore.addPoints(10)
-
       await this.loadCheckIns()
     },
 
@@ -101,60 +119,78 @@ export const useGoalStore = defineStore('goals', {
       const today = new Date()
       today.setHours(0, 0, 0, 0)
 
-      const existing = await db.checkIns
-        .where('goalId')
-        .equals(goalId)
-        .and(c => new Date(c.date).toDateString() === today.toDateString())
-        .first()
+      const userId = await this._userId()
+      if (!userId) return
+
+      const { data: existing } = await supabase
+        .from('check_ins')
+        .select('*')
+        .eq('goal_id', goalId)
+        .eq('user_id', userId)
+        .gte('date', today.toISOString())
+        .lte('date', new Date(today.getTime() + 86400000).toISOString())
+        .maybeSingle()
 
       if (existing) {
-        await db.checkIns.update(existing.id, { completed: false })
+        await supabase.from('check_ins').update({ completed: false }).eq('id', existing.id)
         await this.loadCheckIns()
       }
     },
 
     async loadTodos() {
-      this.todos = await db.todos.orderBy('createdAt').reverse().toArray()
+      const userId = await this._userId()
+      if (!userId) return
+      const { data } = await supabase
+        .from('todos')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+      this.todos = data || []
     },
 
     async addTodo(todo) {
-      const id = await db.todos.add({
+      const userId = await this._userId()
+      if (!userId) return
+      await supabase.from('todos').insert({
         title: todo.title,
-        categoryId: todo.categoryId || null,
+        category_id: todo.categoryId || null,
         priority: todo.priority || 'medium',
         completed: false,
-        dueDate: todo.dueDate || null,
-        createdAt: new Date()
+        due_date: todo.dueDate || null,
+        user_id: userId
       })
       await this.loadTodos()
-      return id
     },
 
     async completeTodo(id) {
-      await db.todos.update(id, { completed: true })
+      await supabase.from('todos').update({ completed: true }).eq('id', id)
       const userStore = useUserStore()
       await userStore.addPoints(5)
       await this.loadTodos()
     },
 
     async uncompleteTodo(id) {
-      await db.todos.update(id, { completed: false })
+      await supabase.from('todos').update({ completed: false }).eq('id', id)
       await this.loadTodos()
     },
 
     async deleteTodo(id) {
-      await db.todos.delete(id)
+      await supabase.from('todos').delete().eq('id', id)
       await this.loadTodos()
     },
 
     async getCheckInHistory(goalId, days = 30) {
+      const userId = await this._userId()
+      if (!userId) return []
       const end = new Date()
       const start = new Date(end.getTime() - days * 86400000)
-      return await db.checkIns
-        .where('goalId')
-        .equals(goalId)
-        .and(c => new Date(c.date) >= start)
-        .toArray()
+      const { data } = await supabase
+        .from('check_ins')
+        .select('*')
+        .eq('goal_id', goalId)
+        .eq('user_id', userId)
+        .gte('date', start.toISOString())
+      return data || []
     }
   }
 })

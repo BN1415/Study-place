@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import db from '../db'
+import { supabase } from '../lib/supabase'
 
 export const useQuoteStore = defineStore('quotes', {
   state: () => ({
@@ -9,26 +9,41 @@ export const useQuoteStore = defineStore('quotes', {
 
   actions: {
     async loadQuotes() {
-      this.quotes = await db.quotes.orderBy('createdAt').reverse().toArray()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+
+      const { data } = await supabase
+        .from('quotes')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+      this.quotes = data || []
     },
 
     async addQuote(quote) {
-      const id = await db.quotes.add({
-        content: quote.content,
-        author: quote.author || '未知',
-        createdAt: new Date()
-      })
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+
+      const { data } = await supabase
+        .from('quotes')
+        .insert({
+          content: quote.content,
+          author: quote.author || '未知',
+          user_id: user.id
+        })
+        .select()
+        .single()
       await this.loadQuotes()
-      return id
+      return data?.id
     },
 
     async updateQuote(id, quote) {
-      await db.quotes.update(id, quote)
+      await supabase.from('quotes').update(quote).eq('id', id)
       await this.loadQuotes()
     },
 
     async deleteQuote(id) {
-      await db.quotes.delete(id)
+      await supabase.from('quotes').delete().eq('id', id)
       await this.loadQuotes()
     },
 

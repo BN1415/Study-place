@@ -243,14 +243,14 @@ async function deleteRecord(id) {
                 class="px-2 py-0.5 rounded text-xs font-medium"
                 :style="{ backgroundColor: recordStore.categories.find(c => c.id === record.categoryId)?.color + '20', color: recordStore.categories.find(c => c.id === record.categoryId)?.color }"
               >
-                {{ recordStore.categories.find(c => c.id === record.categoryId)?.name }}
+                {{ recordStore.categories.find(c => c.id === record.category_id)?.name }}
               </span>
               <span class="text-gray-700">{{ record.description }}</span>
             </div>
             <div class="text-sm text-gray-400 mt-1">
               {{ formatDuration(record.duration) }}
-              <span v-if="record.subCategoryId">
-                · {{ recordStore.categories.find(c => c.id === record.subCategoryId)?.name }}
+              <span v-if="record.sub_category_id">
+                · {{ recordStore.categories.find(c => c.id === record.sub_category_id)?.name }}
               </span>
             </div>
           </div>
