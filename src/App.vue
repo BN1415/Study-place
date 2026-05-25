@@ -49,7 +49,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen bg-slate-900 text-gray-100">
     <template v-if="authStore.isLoggedIn && initialized">
       <Navbar />
       <main class="container mx-auto px-4 py-6 max-w-full md:max-w-6xl">

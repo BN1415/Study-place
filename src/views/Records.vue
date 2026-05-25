@@ -70,7 +70,6 @@ async function submitRecord() {
     date: selectedDate.value
   })
 
-  // 重置表单
   newRecord.value = {
     categoryId: null,
     subCategoryId: null,
@@ -90,25 +89,25 @@ async function deleteRecord(id) {
 <template>
   <div class="space-y-4">
     <!-- 日期选择 -->
-    <div class="bg-white rounded-xl shadow-md p-4 border border-gray-100">
+    <div class="card-glow p-4">
       <div class="flex items-center justify-between">
         <button
           @click="changeDate(-1)"
-          class="px-3 py-1 bg-gray-100 rounded-lg hover:bg-gray-200"
+          class="px-3 py-1 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors"
         >
           ← 前一天
         </button>
         <div class="text-center">
-          <h2 class="text-lg font-semibold text-gray-700">
+          <h2 class="text-lg font-semibold text-gray-200">
             {{ formatDate(selectedDate) }}
           </h2>
-          <p class="text-sm text-gray-400">
+          <p class="text-sm text-gray-500">
             共 {{ filteredRecords.length }} 条记录，总时长 {{ formatDuration(totalDuration) }}
           </p>
         </div>
         <button
           @click="changeDate(1)"
-          class="px-3 py-1 bg-gray-100 rounded-lg hover:bg-gray-200"
+          class="px-3 py-1 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors"
         >
           后一天 →
         </button>
@@ -116,7 +115,7 @@ async function deleteRecord(id) {
       <div class="flex justify-center mt-2">
         <button
           @click="selectedDate = new Date()"
-          class="text-sm text-primary-500 hover:text-primary-600"
+          class="text-sm text-primary-400 hover:text-primary-300 transition-colors"
         >
           回到今天
         </button>
@@ -126,28 +125,27 @@ async function deleteRecord(id) {
     <!-- 添加记录按钮 -->
     <button
       @click="showForm = !showForm"
-      class="w-full bg-primary-500 text-white py-3 rounded-xl font-medium hover:bg-primary-600 transition-colors"
+      class="w-full bg-primary-500 text-white py-3 rounded-xl font-medium hover:bg-primary-600 transition-colors shadow-lg shadow-primary-500/25"
     >
       {{ showForm ? '取消' : '+ 添加学习记录' }}
     </button>
 
     <!-- 添加记录表单 -->
-    <div v-if="showForm" class="bg-white rounded-xl shadow-md p-4 border border-gray-100 space-y-4">
-      <h3 class="font-semibold text-gray-700">添加学习记录</h3>
+    <div v-if="showForm" class="card-glow p-4 space-y-4">
+      <h3 class="font-semibold text-gray-200">添加学习记录</h3>
 
-      <!-- 分类选择 -->
       <div>
-        <label class="block text-sm text-gray-500 mb-2">选择大类</label>
+        <label class="block text-sm text-gray-400 mb-2">选择大类</label>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="cat in recordStore.parentCategories"
             :key="cat.id"
             @click="selectCategory(cat.id)"
             :class="[
-              'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+              'px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200',
               newRecord.categoryId === cat.id
-                ? 'bg-primary-500 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                ? 'bg-primary-500/20 text-primary-400 border border-primary-500/30'
+                : 'text-gray-400 hover:text-gray-200 hover:bg-white/5 border border-white/5'
             ]"
           >
             {{ cat.name }}
@@ -155,9 +153,8 @@ async function deleteRecord(id) {
         </div>
       </div>
 
-      <!-- 小类选择 -->
       <div v-if="subCategories.length > 0">
-        <label class="block text-sm text-gray-500 mb-2">选择小类（可选）</label>
+        <label class="block text-sm text-gray-400 mb-2">选择小类（可选）</label>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="sub in subCategories"
@@ -166,8 +163,8 @@ async function deleteRecord(id) {
             :class="[
               'px-3 py-1 rounded-lg text-sm transition-colors',
               newRecord.subCategoryId === sub.id
-                ? 'bg-primary-100 text-primary-600 border border-primary-300'
-                : 'bg-gray-50 text-gray-500 hover:bg-gray-100'
+                ? 'bg-primary-500/20 text-primary-400 border border-primary-500/30'
+                : 'text-gray-500 hover:text-gray-300 hover:bg-white/5 border border-white/5'
             ]"
           >
             {{ sub.name }}
@@ -175,9 +172,8 @@ async function deleteRecord(id) {
         </div>
       </div>
 
-      <!-- 内容描述 -->
       <div>
-        <label class="block text-sm text-gray-500 mb-2">具体内容</label>
+        <label class="block text-sm text-gray-400 mb-2">具体内容</label>
         <input
           v-model="newRecord.description"
           type="text"
@@ -186,9 +182,8 @@ async function deleteRecord(id) {
         />
       </div>
 
-      <!-- 时长 -->
       <div>
-        <label class="block text-sm text-gray-500 mb-2">时长（分钟）</label>
+        <label class="block text-sm text-gray-400 mb-2">时长（分钟）</label>
         <div class="flex items-center gap-2">
           <input
             v-model.number="newRecord.duration"
@@ -202,10 +197,10 @@ async function deleteRecord(id) {
               :key="d"
               @click="newRecord.duration = d"
               :class="[
-                'px-2 py-1 rounded text-xs',
+                'px-2 py-1 rounded text-xs transition-colors',
                 newRecord.duration === d
-                  ? 'bg-primary-500 text-white'
-                  : 'bg-gray-100 text-gray-600'
+                  ? 'bg-primary-500/20 text-primary-400 border border-primary-500/30'
+                  : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
               ]"
             >
               {{ d }}分钟
@@ -214,20 +209,19 @@ async function deleteRecord(id) {
         </div>
       </div>
 
-      <!-- 提交按钮 -->
       <button
         @click="submitRecord"
-        class="w-full bg-green-500 text-white py-2 rounded-lg font-medium hover:bg-green-600"
+        class="w-full bg-green-500/20 text-green-400 py-2 rounded-lg font-medium hover:bg-green-500/30 transition-colors border border-green-500/30"
       >
         保存记录
       </button>
     </div>
 
     <!-- 记录列表 -->
-    <div class="bg-white rounded-xl shadow-md p-4 border border-gray-100">
-      <h3 class="font-semibold text-gray-700 mb-3">学习记录</h3>
+    <div class="card-glow p-4">
+      <h3 class="font-semibold text-gray-200 mb-3">学习记录</h3>
 
-      <div v-if="filteredRecords.length === 0" class="text-center text-gray-400 py-8">
+      <div v-if="filteredRecords.length === 0" class="text-center text-gray-500 py-8">
         这一天还没有学习记录
       </div>
 
@@ -235,19 +229,20 @@ async function deleteRecord(id) {
         <div
           v-for="record in filteredRecords"
           :key="record.id"
-          class="flex items-center justify-between bg-gray-50 rounded-lg p-3"
+          class="flex items-center justify-between rounded-lg p-3"
+          style="background: rgba(255,255,255,0.03);"
         >
           <div class="flex-1">
             <div class="flex items-center gap-2">
               <span
                 class="px-2 py-0.5 rounded text-xs font-medium"
-                :style="{ backgroundColor: recordStore.categories.find(c => c.id === record.categoryId)?.color + '20', color: recordStore.categories.find(c => c.id === record.categoryId)?.color }"
+                :style="{ backgroundColor: (recordStore.categories.find(c => c.id === record.categoryId)?.color || '#666') + '30', color: recordStore.categories.find(c => c.id === record.categoryId)?.color }"
               >
                 {{ recordStore.categories.find(c => c.id === record.category_id)?.name }}
               </span>
-              <span class="text-gray-700">{{ record.description }}</span>
+              <span class="text-gray-200">{{ record.description }}</span>
             </div>
-            <div class="text-sm text-gray-400 mt-1">
+            <div class="text-sm text-gray-500 mt-1">
               {{ formatDuration(record.duration) }}
               <span v-if="record.sub_category_id">
                 · {{ recordStore.categories.find(c => c.id === record.sub_category_id)?.name }}
@@ -256,7 +251,7 @@ async function deleteRecord(id) {
           </div>
           <button
             @click="deleteRecord(record.id)"
-            class="text-red-400 hover:text-red-600 px-2"
+            class="text-red-400/60 hover:text-red-400 px-2 transition-colors"
           >
             删除
           </button>

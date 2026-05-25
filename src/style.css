@@ -5,23 +5,54 @@
 /* 自定义全局样式 */
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #0f172a;
+  color: #e2e8f0;
 }
 
 /* 自定义组件样式 */
 @layer components {
   .btn-primary {
-    @apply bg-primary-500 text-white px-4 py-2 rounded-lg hover:bg-primary-600 transition-colors duration-200;
+    @apply bg-primary-500 text-white px-4 py-2.5 rounded-lg font-medium
+           hover:bg-primary-600 active:bg-primary-700
+           transition-all duration-150 ease-out;
   }
 
   .btn-secondary {
-    @apply bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors duration-200;
+    @apply bg-white/10 text-gray-300 px-4 py-2.5 rounded-lg font-medium
+           hover:bg-white/20 active:bg-white/30
+           transition-all duration-150 ease-out;
   }
 
   .card {
-    @apply bg-white rounded-xl shadow-md p-4;
+    @apply rounded-xl border border-white/10 p-4;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .card-glow {
+    @apply rounded-xl border border-white/10 p-4;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
 
   .input-field {
-    @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent;
+    @apply w-full px-4 py-2.5 border border-white/10 rounded-lg text-gray-100
+           placeholder-gray-500
+           focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500/50
+           transition-all duration-150;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .text-glow {
+    text-shadow: 0 0 20px rgba(59, 130, 246, 0.5), 0 0 40px rgba(59, 130, 246, 0.2);
+  }
+
+  .text-glow-white {
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
   }
 }

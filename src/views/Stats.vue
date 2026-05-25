@@ -8,7 +8,7 @@ ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarEle
 
 const recordStore = useRecordStore()
 
-const timeRange = ref('week') // week, month, all
+const timeRange = ref('week')
 
 const rangeStart = computed(() => {
   const now = new Date()
@@ -40,11 +40,13 @@ const categoryChartOptions = {
   maintainAspectRatio: false,
   plugins: {
     legend: {
-      position: 'bottom'
+      position: 'bottom',
+      labels: { color: '#94a3b8' }
     },
     title: {
       display: true,
-      text: '分类时长统计'
+      text: '分类时长统计',
+      color: '#e2e8f0'
     }
   }
 }
@@ -66,44 +68,30 @@ onMounted(async () => {
 
 <template>
   <div class="space-y-4">
-    <div class="bg-white rounded-xl shadow-md p-4 border border-gray-100">
-      <h2 class="text-lg font-semibold text-gray-700 mb-3">学习统计</h2>
+    <div class="card-glow p-4">
+      <h2 class="text-lg font-semibold text-gray-200 mb-4">学习统计</h2>
 
       <!-- 时间范围选择 -->
       <div class="flex gap-2 mb-4">
         <button
-          @click="timeRange = 'week'"
+          v-for="opt in [{k:'week',l:'近一周'},{k:'month',l:'近一月'},{k:'all',l:'全部'}]"
+          :key="opt.k"
+          @click="timeRange = opt.k"
           :class="[
-            'px-4 py-1.5 rounded-lg text-sm font-medium transition-colors',
-            timeRange === 'week' ? 'bg-primary-500 text-white' : 'bg-gray-100 text-gray-600'
+            'px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-200',
+            timeRange === opt.k
+              ? 'bg-primary-500/20 text-primary-400 border border-primary-500/30'
+              : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
           ]"
         >
-          近一周
-        </button>
-        <button
-          @click="timeRange = 'month'"
-          :class="[
-            'px-4 py-1.5 rounded-lg text-sm font-medium transition-colors',
-            timeRange === 'month' ? 'bg-primary-500 text-white' : 'bg-gray-100 text-gray-600'
-          ]"
-        >
-          近一月
-        </button>
-        <button
-          @click="timeRange = 'all'"
-          :class="[
-            'px-4 py-1.5 rounded-lg text-sm font-medium transition-colors',
-            timeRange === 'all' ? 'bg-primary-500 text-white' : 'bg-gray-100 text-gray-600'
-          ]"
-        >
-          全部
+          {{ opt.l }}
         </button>
       </div>
 
       <!-- 总时长 -->
-      <div class="bg-primary-50 rounded-lg p-4 mb-4">
-        <p class="text-sm text-gray-500">累计学习时长</p>
-        <p class="text-2xl font-bold text-primary-600">{{ formatDuration(totalDuration) }}</p>
+      <div class="rounded-lg p-4 mb-4 border border-primary-500/20" style="background: rgba(59,130,246,0.1);">
+        <p class="text-sm text-gray-400">累计学习时长</p>
+        <p class="text-2xl font-bold text-primary-400 text-glow">{{ formatDuration(totalDuration) }}</p>
       </div>
 
       <!-- 分类统计图表 -->
@@ -112,16 +100,16 @@ onMounted(async () => {
           <Doughnut :data="categoryChartData" :options="categoryChartOptions" />
         </div>
       </div>
-      <div v-else class="text-center text-gray-400 py-8">
+      <div v-else class="text-center text-gray-500 py-8">
         暂无学习数据，开始记录后查看统计
       </div>
     </div>
 
     <!-- 分类详情 -->
-    <div class="bg-white rounded-xl shadow-md p-4 border border-gray-100">
-      <h3 class="font-semibold text-gray-700 mb-3">分类详情</h3>
+    <div class="card-glow p-4">
+      <h3 class="font-semibold text-gray-200 mb-3">分类详情</h3>
 
-      <div v-if="recordStore.categoryStats.length === 0" class="text-center text-gray-400 py-4">
+      <div v-if="recordStore.categoryStats.length === 0" class="text-center text-gray-500 py-4">
         暂无数据
       </div>
 
@@ -133,24 +121,24 @@ onMounted(async () => {
         >
           <div class="flex items-center gap-2">
             <div
-              class="w-4 h-4 rounded"
-              :style="{ backgroundColor: stat.color }"
+              class="w-3 h-3 rounded-full"
+              :style="{ backgroundColor: stat.color, boxShadow: `0 0 8px ${stat.color}60` }"
             ></div>
-            <span class="text-gray-700">{{ stat.name }}</span>
+            <span class="text-gray-300">{{ stat.name }}</span>
           </div>
           <div class="flex items-center gap-3">
-            <span class="text-sm text-gray-400">{{ stat.count || 0 }} 次</span>
-            <span class="font-medium text-gray-700">{{ formatDuration(stat.duration) }}</span>
+            <span class="text-sm text-gray-500">{{ stat.count || 0 }} 次</span>
+            <span class="font-medium text-gray-200">{{ formatDuration(stat.duration) }}</span>
           </div>
         </div>
       </div>
     </div>
 
     <!-- 最近记录 -->
-    <div class="bg-white rounded-xl shadow-md p-4 border border-gray-100">
-      <h3 class="font-semibold text-gray-700 mb-3">最近记录</h3>
+    <div class="card-glow p-4">
+      <h3 class="font-semibold text-gray-200 mb-3">最近记录</h3>
 
-      <div v-if="recordStore.records.length === 0" class="text-center text-gray-400 py-4">
+      <div v-if="recordStore.records.length === 0" class="text-center text-gray-500 py-4">
         暂无记录
       </div>
 
@@ -160,9 +148,9 @@ onMounted(async () => {
           :key="record.id"
           class="flex items-center gap-2 text-sm"
         >
-          <span class="text-gray-400">{{ new Date(record.date).toLocaleDateString('zh-CN') }}</span>
-          <span class="text-gray-700">{{ record.description }}</span>
-          <span class="text-gray-500">{{ record.duration }}分钟</span>
+          <span class="text-gray-500">{{ new Date(record.date).toLocaleDateString('zh-CN') }}</span>
+          <span class="text-gray-300">{{ record.description }}</span>
+          <span class="text-gray-400">{{ record.duration }}分钟</span>
         </div>
       </div>
     </div>

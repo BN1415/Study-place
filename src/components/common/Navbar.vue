@@ -32,26 +32,27 @@ async function handleLogout() {
 </script>
 
 <template>
-  <nav class="bg-white shadow-lg border-b border-gray-200">
+  <nav class="border-b border-white/10" style="background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);">
     <div class="container mx-auto px-4 max-w-6xl">
       <div class="flex items-center justify-between h-14">
         <!-- Logo -->
         <div class="flex items-center gap-2">
           <span class="text-2xl">📚</span>
-          <span class="font-bold text-lg text-gray-800">自律学习</span>
+          <span class="font-bold text-lg text-white">Study Place</span>
         </div>
 
         <!-- 用户状态 -->
         <div class="flex items-center gap-3">
-          <div class="text-sm text-gray-600">
-            Lv.<span class="font-semibold text-primary-600">{{ userStore.level }}</span>
+          <div class="text-sm text-gray-400">
+            Lv.<span class="font-semibold text-primary-400">{{ userStore.level }}</span>
           </div>
-          <div class="text-sm text-gray-600">
-            <span class="font-semibold text-orange-500">{{ userStore.points }}</span> 积分
+          <div class="text-sm text-gray-400">
+            <span class="font-semibold text-primary-400">{{ userStore.points }}</span>
+            <span class="text-gray-500 ml-0.5">积分</span>
           </div>
           <button
             @click="handleLogout"
-            class="text-sm text-gray-400 hover:text-red-500 transition-colors"
+            class="text-sm text-gray-500 hover:text-red-400 transition-colors"
             title="退出登录"
           >
             退出
@@ -66,10 +67,10 @@ async function handleLogout() {
           :key="item.name"
           @click="navigate(item.name)"
           :class="[
-            'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap',
+            'px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap',
             currentRoute === item.name
-              ? 'bg-primary-500 text-white'
-              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              ? 'bg-primary-500/20 text-primary-400 border border-primary-500/30'
+              : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
           ]"
         >
           <span class="mr-1">{{ item.icon }}</span>

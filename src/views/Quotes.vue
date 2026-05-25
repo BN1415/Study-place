@@ -34,34 +34,37 @@ async function refreshQuote() {
 <template>
   <div class="space-y-4">
     <!-- 当前语录展示 -->
-    <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl p-6 text-white shadow-lg">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-semibold opacity-90">今日语录</h2>
+    <div class="card-glow p-6 relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-3xl -translate-y-8 translate-x-8"></div>
+      <div class="flex items-center justify-between mb-4 relative">
+        <h2 class="text-lg font-semibold text-gray-200">今日语录</h2>
         <button
           @click="refreshQuote"
-          class="text-sm bg-white/20 px-3 py-1 rounded-lg hover:bg-white/30"
+          class="text-sm text-primary-400 hover:text-primary-300 font-medium transition-colors duration-150"
         >
           换一条
         </button>
       </div>
-      <p class="text-xl italic mb-2">"{{ quoteStore.currentQuote?.content || '加载中...' }}"</p>
-      <p class="text-sm opacity-80">—— {{ quoteStore.currentQuote?.author || '未知' }}</p>
+      <div class="rounded-lg p-4 relative" style="background: rgba(255,255,255,0.03);">
+        <p class="text-gray-300 text-lg italic mb-2">"{{ quoteStore.currentQuote?.content || '加载中...' }}"</p>
+        <p class="text-sm text-gray-500">—— {{ quoteStore.currentQuote?.author || '未知' }}</p>
+      </div>
     </div>
 
     <!-- 语录管理 -->
-    <div class="bg-white rounded-xl shadow-md p-4 border border-gray-100">
+    <div class="card-glow p-4">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-lg font-semibold text-gray-700">语录库</h2>
+        <h2 class="text-lg font-semibold text-gray-200">语录库</h2>
         <button
           @click="showForm = !showForm"
-          class="text-sm text-primary-500 hover:text-primary-600"
+          class="text-sm text-primary-400 hover:text-primary-300 transition-colors"
         >
           {{ showForm ? '取消' : '+ 添加语录' }}
         </button>
       </div>
 
       <!-- 添加语录表单 -->
-      <div v-if="showForm" class="bg-gray-50 rounded-lg p-3 mb-4 space-y-3">
+      <div v-if="showForm" class="rounded-lg p-3 mb-4 space-y-3 border border-white/5" style="background: rgba(255,255,255,0.03);">
         <textarea
           v-model="newQuote.content"
           class="input-field"
@@ -76,14 +79,13 @@ async function refreshQuote() {
         />
         <button
           @click="addQuote"
-          class="w-full bg-green-500 text-white py-2 rounded-lg hover:bg-green-600"
+          class="w-full bg-green-500/20 text-green-400 py-2 rounded-lg hover:bg-green-500/30 border border-green-500/30"
         >
           保存语录
         </button>
       </div>
 
-      <!-- 语录列表 -->
-      <div v-if="quoteStore.quotes.length === 0" class="text-center text-gray-400 py-8">
+      <div v-if="quoteStore.quotes.length === 0" class="text-center text-gray-500 py-8">
         还没有语录，添加一些激励自己的话吧！
       </div>
 
@@ -91,14 +93,15 @@ async function refreshQuote() {
         <div
           v-for="quote in quoteStore.quotes"
           :key="quote.id"
-          class="bg-gray-50 rounded-lg p-3"
+          class="rounded-lg p-3 border border-white/5"
+          style="background: rgba(255,255,255,0.03);"
         >
-          <p class="text-gray-700 mb-1">"{{ quote.content }}"</p>
+          <p class="text-gray-300 mb-1">"{{ quote.content }}"</p>
           <div class="flex items-center justify-between">
-            <p class="text-sm text-gray-400">—— {{ quote.author }}</p>
+            <p class="text-sm text-gray-500">—— {{ quote.author }}</p>
             <button
               @click="deleteQuote(quote.id)"
-              class="text-red-400 hover:text-red-600 text-sm"
+              class="text-red-400/60 hover:text-red-400 text-sm transition-colors"
             >
               删除
             </button>
@@ -108,9 +111,9 @@ async function refreshQuote() {
     </div>
 
     <!-- 推荐语录 -->
-    <div class="bg-white rounded-xl shadow-md p-4 border border-gray-100">
-      <h3 class="font-semibold text-gray-700 mb-3">推荐语录</h3>
-      <p class="text-sm text-gray-400 mb-2">点击可快速添加到语录库</p>
+    <div class="card-glow p-4">
+      <h3 class="font-semibold text-gray-200 mb-2">推荐语录</h3>
+      <p class="text-sm text-gray-500 mb-3">点击可快速添加到语录库</p>
       <div class="space-y-2">
         <button
           v-for="quote in [
@@ -125,7 +128,8 @@ async function refreshQuote() {
           ]"
           :key="quote.content"
           @click="quoteStore.addQuote(quote)"
-          class="w-full text-left bg-gray-50 hover:bg-gray-100 rounded-lg p-2 text-sm text-gray-600 transition-colors"
+          class="w-full text-left rounded-lg p-2 text-sm text-gray-400 hover:text-gray-200 transition-colors border border-white/5 hover:border-white/10"
+          style="background: rgba(255,255,255,0.02);"
         >
           "{{ quote.content }}" —— {{ quote.author }}
         </button>
